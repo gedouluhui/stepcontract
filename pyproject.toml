@@ -12,6 +12,11 @@ license = "MIT"
 authors = [{name = "gedouluhui"}]
 dependencies = ["torch>=2.2"]
 
+[project.urls]
+Homepage = "https://github.com/gedouluhui/stepcontract/releases/tag/v0.1.1"
+Documentation = "https://github.com/gedouluhui/stepcontract/blob/main/README.md"
+Issues = "https://github.com/gedouluhui/stepcontract/issues"
+
 [project.scripts]
 stepcontract = "stepcontract.cli:main"
 
