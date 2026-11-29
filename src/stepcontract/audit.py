@@ -207,7 +207,7 @@ class StepContract:
                            'optimizer_memberships': ownership.get(identity, 0),
                            'gradient': gradients[identity], 'changed_last_step': self.changed.get(identity)}
                           for identity, r in self.unique.items()]
-            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.1.1', 'status': status,
+            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.1.2', 'status': status,
                                   'intent': {'required_parameters': self.required, 'accumulation_steps': self.window.accumulation_steps},
                                   'events': self.events, 'parameters': parameters, 'findings': self.findings,
                                   'summary': {'completed_steps': self.window.steps, 'unique_parameters': len(self.unique),

@@ -23,3 +23,14 @@ The owner rebuilt the corrected wheel, verified packaged Python modules byte-for
 The installed CLI generated actual healthy and early-zero JSON/HTML reports. Chrome full-page screenshots were inspected inline. At 1200 and actual device-emulated 360 CSS pixels, the document stayed within the viewport, detail expansion worked, and no external resource timing entries were observed. No saved screenshot asset, real-phone, screen-reader or cross-browser certification is claimed.
 
 Machine-readable package fingerprints, test counts, mutation and visual observations: [verification.json](verification.json).
+
+## Paired report publication correction
+
+2026-11-29, owner-run Windows x64 / Python 3.12.3.
+
+- Focused RED: five new report-publication methods failed against `origin/main`, reproducing mixed state after second-publication and second-staging failures and absent recovery backups. A sixth method, added for rollback failure at a new destination, failed separately because no recovery copy was retained.
+- Correction: render and stage every requested report first, copy existing destinations to named backups, publish in JSON/HTML order, and restore or remove published destinations in reverse order after an ordinary exception. A failed rollback retains backups; failure to remove a newly published destination also retains a named copy of that destination. Backup paths are included in the raised `OSError`.
+- Focused GREEN: all six report-publication methods passed, including old-pair restoration, new-pair removal, staging failure, successful overwrite, and both rollback-recovery cases.
+- Full GREEN: `PYTHONPATH=src python -m unittest discover -s tests -v` ran 40 tests and passed, up from the 34-test baseline.
+
+The transaction handles ordinary Python exceptions only. It does not claim crash atomicity or coordinate concurrent writers, process termination, interrupts, or power loss.

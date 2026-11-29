@@ -3,31 +3,122 @@ from html import escape
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 
+def _discard(path):
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def _stage_report(path, content):
+    fd, temporary = tempfile.mkstemp(prefix='.stepcontract-', dir=path.parent)
+    temporary = Path(temporary)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
+            stream.write(content)
+    except Exception:
+        _discard(temporary)
+        raise
+    return temporary
+
+
+def _new_backup(path):
+    fd, temporary = tempfile.mkstemp(prefix=f'{path.name}.stepcontract-backup-', dir=path.parent)
+    os.close(fd)
+    return Path(temporary)
+
+
+def _backup_file(path):
+    backup = _new_backup(path)
+    try:
+        shutil.copy2(path, backup)
+    except Exception:
+        _discard(backup)
+        raise
+    return backup
+
+
+def _restore_report(path, backup):
+    fd, temporary = tempfile.mkstemp(prefix='.stepcontract-rollback-', dir=path.parent)
+    os.close(fd)
+    temporary = Path(temporary)
+    try:
+        shutil.copy2(backup, temporary)
+        os.replace(temporary, path)
+    finally:
+        _discard(temporary)
+
+
 def write_reports(report, json_path=None, html_path=None):
-    paths = [Path(p) for p in (json_path, html_path) if p is not None]
+    json_path = None if json_path is None else Path(json_path)
+    html_path = None if html_path is None else Path(html_path)
+    paths = [p for p in (json_path, html_path) if p is not None]
     if len({p.resolve() for p in paths}) != len(paths) or any(p.is_symlink() for p in paths):
         raise ValueError('report paths must be distinct, non-symlink files')
     if len(paths) == 2 and all(p.exists() for p in paths) and os.path.samefile(*paths):
         raise ValueError('report paths must not be hardlink aliases')
     if any(not p.parent.is_dir() or (p.exists() and not p.is_file()) for p in paths):
         raise ValueError('report paths need existing parent directories')
+
     text = json.dumps(report, indent=2, allow_nan=False, ensure_ascii=True)
-    for path, content in ((json_path, text), (html_path, to_html(report))):
-        if path is None:
-            continue
-        path = Path(path)
-        fd, temporary = tempfile.mkstemp(prefix='.stepcontract-', dir=path.parent)
-        try:
-            with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
-                stream.write(content)
+    outputs = []
+    if json_path is not None:
+        outputs.append((json_path, text))
+    if html_path is not None:
+        outputs.append((html_path, to_html(report)))
+
+    staged = []
+    backups = []
+    published = []
+    try:
+        for path, content in outputs:
+            staged.append((path, _stage_report(path, content)))
+        for path, _ in outputs:
+            if path.exists():
+                backup = _backup_file(path)
+                backups.append((path, backup))
+        for path, temporary in staged:
+            published.append(path)
             os.replace(temporary, path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
-    return text
+    except Exception as exc:
+        backup_by_path = dict(backups)
+        rollback_errors = []
+        for path in reversed(published):
+            backup = backup_by_path.get(path)
+            try:
+                if backup is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    _restore_report(path, backup)
+            except Exception as rollback_exc:
+                rollback_errors.append(f'{path}: {rollback_exc}')
+                if backup is None and path.exists():
+                    try:
+                        recovery = _backup_file(path)
+                        backups.append((path, recovery))
+                    except Exception as recovery_exc:
+                        rollback_errors.append(f'{path} recovery copy: {recovery_exc}')
+        if rollback_errors:
+            retained = [str(backup) for _, backup in backups if backup.exists()]
+            details = '; '.join(rollback_errors)
+            raise OSError(
+                f'{exc}; report rollback failed ({details}); '
+                f'recovery backups retained: {", ".join(retained) or "none"}'
+            ) from exc
+        for _, backup in backups:
+            _discard(backup)
+        raise
+    else:
+        for _, backup in backups:
+            _discard(backup)
+        return text
+    finally:
+        for _, temporary in staged:
+            _discard(temporary)
 
 
 def to_html(report):
