@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stage JSON/HTML report pairs before publication, back up existing destinations, and roll back in reverse order on ordinary failures. Retain named recovery backups when rollback fails; no crash-atomicity guarantee is made.
+
 ## 0.1.1 — 2026-11-28
 
 - Align public governance, bilingual quickstarts, issue templates, documentation validation, and support text.

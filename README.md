@@ -114,6 +114,8 @@ Expected: The missing-optimizer control reports a contract violation and exits 1
 ### Evidence and coverage boundaries
 Evidence uses real SGD and AdamW controls, identical-update checks, legal freezing and accumulation, missing optimizer parameters, early/external clearing, nonfinite gradients, identity changes, and CLI reports. Coverage is limited to observed calls through the audit object; arbitrary external operations and whole-program correctness are not certified.
 
+When both JSON and HTML destinations are supplied, both reports are rendered and staged before either destination is replaced. Existing destinations are backed up, and ordinary publication failures trigger reverse-order rollback. If rollback fails, named `*.stepcontract-backup-*` recovery files are retained and listed in the raised error. This is best-effort exception handling, not crash atomicity: interrupts, process termination, power loss, and concurrent writers are not protected.
+
 ### Support status
 Version 0.1.1 supports Python 3.10+ with CPU PyTorch and the scoped eager FP32 SGD/AdamW workflow. The documented route is a source checkout; no PyPI release is claimed. Maintenance is best-effort with no SLA.
 
