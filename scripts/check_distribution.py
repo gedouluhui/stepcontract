@@ -97,7 +97,7 @@ def main():
         venv = temp / 'venv'
         run([sys.executable, '-m', 'venv', '--system-site-packages', str(venv)], temp)
         python = venv / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-        run([str(python), '-m', 'pip', 'install', '--no-index', '--no-deps',
+        run([str(python), '-m', 'pip', 'install', '--no-index', '--no-deps', '--force-reinstall',
              '--disable-pip-version-check', str(wheel)], temp)
         origin = run([str(python), '-I', '-c', 'import stepcontract; print(stepcontract.__file__)'], temp).strip()
         require(Path(origin).resolve().is_relative_to(venv.resolve()), 'import did not originate in installed wheel')
