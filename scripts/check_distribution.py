@@ -9,7 +9,10 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import tomllib
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
 from urllib.parse import unquote, urlsplit
 import zipfile
 
