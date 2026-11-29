@@ -47,7 +47,7 @@ stepcontract demo --case missing-optimizer --html missing.html
 同时指定 JSON 和 HTML 目标时，会先渲染并暂存两份报告，再替换任一目标。已有目标会先备份；普通发布失败会按相反顺序回滚。若回滚也失败，则保留命名的 `*.stepcontract-backup-*` 恢复文件，并在抛出的错误中列出路径。这是尽力而为的异常处理，不具备崩溃原子性：不防中断、进程终止、断电或并发写入。
 
 ### 支持状态
-版本 0.1.1 支持 Python 3.10+、CPU PyTorch，以及限定范围内的 eager FP32 SGD/AdamW 工作流。文档路径是源码检出；不声称已发布到 PyPI。维护为尽力而为，不提供 SLA。
+版本 0.1.2 支持 Python 3.10+、CPU PyTorch，以及限定范围内的 eager FP32 SGD/AdamW 工作流。文档路径是源码检出；不声称已发布到 PyPI。维护为尽力而为，不提供 SLA。
 
 ### 限制
 分布式训练、AMP、编译图、优化器 closure、可微分/可捕获/融合模式，以及共享存储的独立 Parameter 对象不在范围内。快照开销为 O(P)，名称和形状可能敏感。

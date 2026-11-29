@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-11-30
 
 - Stage JSON/HTML report pairs before publication, back up existing destinations, and roll back in reverse order on ordinary failures. Retain named recovery backups when rollback fails; no crash-atomicity guarantee is made.
+
+## Unreleased
 
 ## 0.1.1 — 2026-11-28
 
