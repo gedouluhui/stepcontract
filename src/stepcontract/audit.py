@@ -168,6 +168,15 @@ class StepContract:
             self.window.backward()
             self.after_backward = self._gradients()
 
+    def run_step(self, loss, zero_grad=True):
+        """Run one explicit backward/step pair, optionally clearing gradients first."""
+        if type(zero_grad) is not bool:
+            raise ValueError('zero_grad must be boolean')
+        if zero_grad:
+            self.zero_grad()
+        self.backward(loss)
+        return self.step()
+
     def step(self):
         with self._operation('step', backward_count=self.window.backward_count):
             if self.window.backward_count != self.window.accumulation_steps:

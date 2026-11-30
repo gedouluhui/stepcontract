@@ -11,7 +11,26 @@ stepcontract demo --case early-zero --html early-zero.html
 
 后两条是实际执行的错误演示，退出码 1 是预期结果。报告显示参数归属和真实事件，不含原始权重、梯度或数据。
 
-通过 `StepContract(model, optimizer, required_parameters=[...])` 明确意图，再显式调用审计对象的 `zero_grad/backward/step`。工具不自行调整学习率或冻结策略，不使用全局 hook。正常 SGD/AdamW 已与不加审计器的控制组比较。
+通过 `StepContract(model, optimizer, required_parameters=[...])` 明确意图。单步可直接调用：
+
+```python
+loss = model(torch.ones(1, 2)).sum()
+audit.run_step(loss)
+report = audit.report()
+assert report["status"] == "PASS", report["findings"]
+```
+
+`run_step(loss, zero_grad=True)` 依次委托给现有 `zero_grad`、`backward`、`step`，并返回 step 的返回值；事件序列和报告与显式调用完全一致。只有确实需要保留梯度时才传 `zero_grad=False`。工具不自行调整学习率或冻结策略，不使用全局 hook。正常 SGD/AdamW 已与不加审计器的控制组比较。
+
+梯度累积仍需显式声明。设置 `accumulation_steps=2`，清一次梯度，并在 step 前完成两次 backward；损失缩放仍由调用方负责：
+
+```python
+audit.zero_grad()
+audit.backward(model(first_batch).sum() / 2)
+audit.run_step(model(second_batch).sum() / 2, zero_grad=False)
+```
+
+可运行示例见[冻结](examples/freezing.py)和[梯度累积](examples/accumulation.py)。故意改变参数身份或优化器成员后，请重新创建审计对象。
 
 首版仅支持 CPU、稠密连续 FP32、单进程 eager；不认证 AMP、分布式或编译图。零梯度、零学习率和合法冻结不会因为“没有更新”就自动判错。O(P) 精确快照有开销，预算不是全进程内存上限。
 
@@ -42,7 +61,7 @@ stepcontract demo --case missing-optimizer --html missing.html
 预期：缺失优化器对照报告契约违规；退出码 1。
 
 ### 证据与覆盖边界
-证据使用真实 SGD 与 AdamW 对照、相同更新检查、合法冻结与累积、缺失优化器参数、提前/外部清梯度、非有限梯度、身份变化和 CLI 报告。覆盖范围限于通过审计对象观察到的调用；不认证任意外部操作或整个程序的正确性。
+证据使用真实 SGD 与 AdamW 对照、参数/梯度/优化器状态精确更新与 RNG 一致性检查、合法冻结与累积、缺失优化器参数、提前/外部清梯度、非有限梯度、身份变化、粘性 ERROR、pytest 可用性、可运行示例和 CLI 报告。覆盖范围限于通过审计对象观察到的调用；不认证任意外部操作或整个程序的正确性。
 
 同时指定 JSON 和 HTML 目标时，会先渲染并暂存两份报告，再替换任一目标。已有目标会先备份；普通发布失败会按相反顺序回滚。若回滚也失败，则保留命名的 `*.stepcontract-backup-*` 恢复文件，并在抛出的错误中列出路径。这是尽力而为的异常处理，不具备崩溃原子性：不防中断、进程终止、断电或并发写入。
 

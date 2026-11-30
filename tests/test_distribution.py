@@ -15,6 +15,7 @@ class DistributionContractTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(name, manifest)
         self.assertIn('recursive-include tests *.py', manifest)
+        self.assertIn('recursive-include examples *.py', manifest)
 
     def test_distribution_checker_is_real_and_ci_runs_it_after_both_builds(self):
         checker = ROOT / 'scripts/check_distribution.py'
