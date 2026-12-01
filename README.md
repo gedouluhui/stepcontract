@@ -8,6 +8,30 @@ StepContract checks a small, visible PyTorch training window: parameter ownershi
 
 [中文说明](README.zh-CN.md)
 
+## Install
+
+### Install from GitHub Release
+
+```sh
+python -m pip install "https://github.com/gedouluhui/stepcontract/releases/download/v0.2.0/stepcontract-0.2.0-py3-none-any.whl"
+```
+
+Requires Python 3.10+ and CPU PyTorch (`torch>=2.2`). If CPU PyTorch is not already available, install it first:
+
+```sh
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+This command installs the wheel attached to the v0.2.0 GitHub Release. No PyPI publication is claimed.
+
+### Install from a source checkout (alternative)
+
+```sh
+git clone https://github.com/gedouluhui/stepcontract.git
+cd stepcontract
+python -m pip install .
+```
+
 ## See a real mistake
 
 From a checkout, using a Python environment with CPU PyTorch:
@@ -31,17 +55,23 @@ model = torch.nn.Linear(2, 1, bias=False)
 optimizer = torch.optim.AdamW(model.parameters(), lr=0.01)
 audit = StepContract(model, optimizer, required_parameters=["weight"])
 
-audit.zero_grad()
 loss = model(torch.ones(1, 2)).sum()
-audit.backward(loss)
-audit.step()
+audit.run_step(loss)
 report = audit.report()
 assert report["status"] == "PASS", report["findings"]
 ```
 
-The wrappers perform **only the operations you explicitly request**. They do not change learning rates, freeze parameters or clear gradients by themselves. There is no global monkeypatch and no persistent hook.
+`run_step(loss, zero_grad=True)` delegates to the existing `zero_grad`, `backward` and `step` wrappers in that order and returns the wrapped step result. Its events and report are identical to the explicit calls. Pass `zero_grad=False` only when intentionally retaining gradients. The wrappers perform **only the operations you explicitly request**; they do not change learning rates, freeze parameters or clear gradients by themselves. There is no global monkeypatch and no persistent hook.
 
-For gradient accumulation, specify `accumulation_steps=2`, call `backward` twice, then `step`. You remain responsible for scaling your loss correctly. Create a new audit object after intentionally changing parameter identities or optimizer membership.
+Gradient accumulation remains explicit. Specify `accumulation_steps=2`, clear once, and declare both backward calls before stepping; loss scaling remains your responsibility:
+
+```python
+audit.zero_grad()
+audit.backward(model(first_batch).sum() / 2)
+audit.run_step(model(second_batch).sum() / 2, zero_grad=False)
+```
+
+See the runnable [freezing](examples/freezing.py) and [accumulation](examples/accumulation.py) examples. Create a new audit object after intentionally changing parameter identities or optimizer membership.
 
 ## Interpret the evidence
 
@@ -69,7 +99,7 @@ CLI exit codes: PASS 0, FAIL 1, ERROR 2, INCOMPLETE 3, UNSUPPORTED 4.
 
 ## Scope, cost and non-goals
 
-v0.1.1 supports **CPU dense contiguous FP32 parameters, single-process eager execution, unmodified SGD/AdamW**, with no optimizer closure. Differentiable/capturable/fused modes, AMP, distributed training, compiled graphs and separate Parameter objects sharing storage are outside scope.
+v0.2.0 supports **CPU dense contiguous FP32 parameters, single-process eager execution, unmodified SGD/AdamW**, with no optimizer closure. Differentiable/capturable/fused modes, AMP, distributed training, compiled graphs and separate Parameter objects sharing storage are outside scope.
 
 Only calls through the audit object are tracked. Arbitrary external operations, optimizer hooks and concurrent training are not certified. This tool does not prove the optimizer's recurrence, model quality, convergence or whole-program correctness.
 
@@ -80,12 +110,15 @@ Snapshots cost O(P) memory and time. `max_snapshot_bytes` (default 64 MiB) check
 PyTorch anomaly detection targets backward errors and NaNs. Cockpit and SageMaker Debugger offer broader monitoring. StepContract focuses on **explicit caller intent and CI-friendly event evidence**, not a claim of globally new training diagnostics.
 
 ```sh
-python -m unittest discover -s tests -v
-python -m pip install build
-python -m build --wheel
+python -m pip install ".[test]" build
+python -m pytest -q
+python scripts/check_docs.py
+python examples/freezing.py
+python examples/accumulation.py
+python -m build
 ```
 
-Tests use real SGD and AdamW controls and verify identical parameter/gradient updates with and without the auditor, legal freezing and accumulation, missing optimizer parameters, early/external clearing, nonfinite gradients, residue, identity changes, accepted-event failure and retry provenance, runtime optimizer-mode refusal and CLI reports. See [local evidence](docs/IMPLEMENTATION.md). No production training or external adoption claim is made.
+Tests use real SGD and AdamW controls and verify exact parameter/gradient/optimizer-state updates, RNG parity, legal freezing and accumulation, missing optimizer parameters, early/external clearing, nonfinite gradients, residue, identity changes, sticky accepted-event errors and retry provenance, runtime optimizer-mode refusal, pytest usability and CLI reports. See [local evidence](docs/IMPLEMENTATION.md). No production training or external adoption claim is made.
 
 Report bugs with a tiny synthetic training loop, not private model weights or datasets. AI-assisted implementation. MIT; PyTorch's own license remains applicable. This repository does not claim a PyPI release.
 
@@ -117,7 +150,7 @@ Evidence uses real SGD and AdamW controls, identical-update checks, legal freezi
 When both JSON and HTML destinations are supplied, both reports are rendered and staged before either destination is replaced. Existing destinations are backed up, and ordinary publication failures trigger reverse-order rollback. If rollback fails, named `*.stepcontract-backup-*` recovery files are retained and listed in the raised error. This is best-effort exception handling, not crash atomicity: interrupts, process termination, power loss, and concurrent writers are not protected.
 
 ### Support status
-Version 0.1.2 supports Python 3.10+ with CPU PyTorch and the scoped eager FP32 SGD/AdamW workflow. The documented route is a source checkout; no PyPI release is claimed. Maintenance is best-effort with no SLA.
+Version 0.2.0 supports Python 3.10+ with CPU PyTorch and the scoped eager FP32 SGD/AdamW workflow. Install from the GitHub Release wheel or use the documented source-checkout alternative; no PyPI release is claimed. Maintenance is best-effort with no SLA.
 
 ### Limitations
 Distributed training, AMP, compiled graphs, optimizer closures, differentiable/capturable/fused modes, and separate Parameter objects sharing storage are outside scope. Snapshots cost O(P), and names/shapes can be sensitive.

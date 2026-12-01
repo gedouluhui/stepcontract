@@ -168,6 +168,15 @@ class StepContract:
             self.window.backward()
             self.after_backward = self._gradients()
 
+    def run_step(self, loss, zero_grad=True):
+        """Run one explicit backward/step pair, optionally clearing gradients first."""
+        if type(zero_grad) is not bool:
+            raise ValueError('zero_grad must be boolean')
+        if zero_grad:
+            self.zero_grad()
+        self.backward(loss)
+        return self.step()
+
     def step(self):
         with self._operation('step', backward_count=self.window.backward_count):
             if self.window.backward_count != self.window.accumulation_steps:
@@ -207,7 +216,7 @@ class StepContract:
                            'optimizer_memberships': ownership.get(identity, 0),
                            'gradient': gradients[identity], 'changed_last_step': self.changed.get(identity)}
                           for identity, r in self.unique.items()]
-            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.1.2', 'status': status,
+            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.2.0', 'status': status,
                                   'intent': {'required_parameters': self.required, 'accumulation_steps': self.window.accumulation_steps},
                                   'events': self.events, 'parameters': parameters, 'findings': self.findings,
                                   'summary': {'completed_steps': self.window.steps, 'unique_parameters': len(self.unique),

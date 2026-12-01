@@ -22,7 +22,8 @@ REQUIRED = {
     'SECURITY.md', 'CODE_OF_CONDUCT.md', 'docs/IMPLEMENTATION.md',
     'docs/verification.json', 'scripts/check_docs.py', 'scripts/check_distribution.py',
     'tests/test_audit.py', 'tests/test_cli.py', 'tests/test_event_evidence.py',
-    'tests/test_distribution.py',
+    'tests/test_run_step.py', 'tests/test_examples.py', 'tests/test_distribution.py',
+    'examples/freezing.py', 'examples/accumulation.py',
 }
 
 
