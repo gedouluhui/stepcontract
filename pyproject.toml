@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stepcontract"
-version = "0.1.2"
+version = "0.2.0"
 description = "Explicit training intent, parameter ownership and step-event contracts for PyTorch"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ dependencies = ["torch>=2.2", "tomli>=2; python_version < '3.11'"]
 test = ["pytest>=8"]
 
 [project.urls]
-Homepage = "https://github.com/gedouluhui/stepcontract/releases/tag/v0.1.2"
+Homepage = "https://github.com/gedouluhui/stepcontract/releases/tag/v0.2.0"
 Documentation = "https://github.com/gedouluhui/stepcontract/blob/main/README.md"
 Issues = "https://github.com/gedouluhui/stepcontract/issues"
 

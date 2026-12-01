@@ -13,6 +13,11 @@ def model():
 
 
 class AuditTests(unittest.TestCase):
+    def test_report_uses_runtime_version(self):
+        import stepcontract
+        _, _, audit = self.make()
+        self.assertEqual(audit.report()['version'], stepcontract.__version__)
+
     def make(self, m=None, opt=None, **kwargs):
         self.assertIsNotNone(importlib.util.find_spec('stepcontract'), 'package must exist')
         import stepcontract

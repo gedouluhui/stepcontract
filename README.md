@@ -8,6 +8,30 @@ StepContract checks a small, visible PyTorch training window: parameter ownershi
 
 [中文说明](README.zh-CN.md)
 
+## Install
+
+### Install from GitHub Release
+
+```sh
+python -m pip install "https://github.com/gedouluhui/stepcontract/releases/download/v0.2.0/stepcontract-0.2.0-py3-none-any.whl"
+```
+
+Requires Python 3.10+ and CPU PyTorch (`torch>=2.2`). If CPU PyTorch is not already available, install it first:
+
+```sh
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+This command installs the wheel attached to the v0.2.0 GitHub Release. No PyPI publication is claimed.
+
+### Install from a source checkout (alternative)
+
+```sh
+git clone https://github.com/gedouluhui/stepcontract.git
+cd stepcontract
+python -m pip install .
+```
+
 ## See a real mistake
 
 From a checkout, using a Python environment with CPU PyTorch:
@@ -75,7 +99,7 @@ CLI exit codes: PASS 0, FAIL 1, ERROR 2, INCOMPLETE 3, UNSUPPORTED 4.
 
 ## Scope, cost and non-goals
 
-v0.1.1 supports **CPU dense contiguous FP32 parameters, single-process eager execution, unmodified SGD/AdamW**, with no optimizer closure. Differentiable/capturable/fused modes, AMP, distributed training, compiled graphs and separate Parameter objects sharing storage are outside scope.
+v0.2.0 supports **CPU dense contiguous FP32 parameters, single-process eager execution, unmodified SGD/AdamW**, with no optimizer closure. Differentiable/capturable/fused modes, AMP, distributed training, compiled graphs and separate Parameter objects sharing storage are outside scope.
 
 Only calls through the audit object are tracked. Arbitrary external operations, optimizer hooks and concurrent training are not certified. This tool does not prove the optimizer's recurrence, model quality, convergence or whole-program correctness.
 
@@ -126,7 +150,7 @@ Evidence uses real SGD and AdamW controls, identical-update checks, legal freezi
 When both JSON and HTML destinations are supplied, both reports are rendered and staged before either destination is replaced. Existing destinations are backed up, and ordinary publication failures trigger reverse-order rollback. If rollback fails, named `*.stepcontract-backup-*` recovery files are retained and listed in the raised error. This is best-effort exception handling, not crash atomicity: interrupts, process termination, power loss, and concurrent writers are not protected.
 
 ### Support status
-Version 0.1.2 supports Python 3.10+ with CPU PyTorch and the scoped eager FP32 SGD/AdamW workflow. The documented route is a source checkout; no PyPI release is claimed. Maintenance is best-effort with no SLA.
+Version 0.2.0 supports Python 3.10+ with CPU PyTorch and the scoped eager FP32 SGD/AdamW workflow. Install from the GitHub Release wheel or use the documented source-checkout alternative; no PyPI release is claimed. Maintenance is best-effort with no SLA.
 
 ### Limitations
 Distributed training, AMP, compiled graphs, optimizer closures, differentiable/capturable/fused modes, and separate Parameter objects sharing storage are outside scope. Snapshots cost O(P), and names/shapes can be sensitive.

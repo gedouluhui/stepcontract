@@ -2,5 +2,5 @@
 from .audit import StepContract
 from .contract import UnsupportedOperation
 
-__version__ = '0.1.2'
+__version__ = '0.2.0'
 __all__ = ['StepContract', 'UnsupportedOperation', '__version__']
