@@ -74,7 +74,10 @@ def check_wheel(path):
     with zipfile.ZipFile(path) as archive:
         members = archive.namelist()
         require(len(members) == len(set(members)), 'duplicate wheel members')
-        require(all((name.startswith('stepcontract/') and name.endswith('.py')) or
+        require('stepcontract/py.typed' in members, 'wheel is missing py.typed')
+        allowlist = {'stepcontract/py.typed'}
+        require(all(name in allowlist or
+                    (name.startswith('stepcontract/') and name.endswith('.py')) or
                     (name.startswith('stepcontract-') and '.dist-info/' in name)
                     for name in members), 'non-allowlisted wheel payload')
         require(not any('..' in name.split('/') or '__pycache__' in name or
