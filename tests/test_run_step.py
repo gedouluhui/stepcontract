@@ -27,14 +27,14 @@ def assert_nested_equal(left, right):
     elif isinstance(left, (list, tuple)):
         assert type(left) is type(right)
         assert len(left) == len(right)
-        for left_item, right_item in zip(left, right):
+        for left_item, right_item in zip(left, right, strict=False):
             assert_nested_equal(left_item, right_item)
     else:
         assert left == right
 
 
 def assert_same_training_state(left_model, left_optimizer, right_model, right_optimizer):
-    for left, right in zip(left_model.parameters(), right_model.parameters()):
+    for left, right in zip(left_model.parameters(), right_model.parameters(), strict=False):
         assert torch.equal(left, right)
         if left.grad is None or right.grad is None:
             assert left.grad is right.grad

@@ -1,6 +1,7 @@
 """Explicit, opt-in operation wrappers; no global hooks or hidden training."""
-from contextlib import contextmanager
 import copy
+from contextlib import contextmanager
+
 import torch
 
 from .contract import UnsupportedOperation, Window, positive_int
@@ -44,7 +45,7 @@ class StepContract:
         self._origin = 'outside_event'
 
     def _ownership(self):
-        counts = {}
+        counts: dict[int, int] = {}
         for group in self.optimizer.param_groups:
             for parameter in group['params']:
                 counts[id(parameter)] = counts.get(id(parameter), 0) + 1
@@ -137,7 +138,10 @@ class StepContract:
     def _execute(self, operation):
         if self.unsupported:
             raise UnsupportedOperation('operation refused outside supported observation scope')
-        event = self.events[self._current_event]
+        current = self._current_event
+        if current is None:
+            raise UnsupportedOperation('operation recorded outside any event scope')
+        event = self.events[current]
         event['operation_started'] = True
         result = operation()
         event['operation_returned'] = True
@@ -180,8 +184,10 @@ class StepContract:
     def step(self):
         with self._operation('step', backward_count=self.window.backward_count):
             if self.window.backward_count != self.window.accumulation_steps:
-                self._finding('accumulation_count', '', 'Expected %d backward calls, observed %d.' %
-                              (self.window.accumulation_steps, self.window.backward_count))
+                self._finding(
+                    'accumulation_count', '',
+                    f'Expected {self.window.accumulation_steps} backward calls, '
+                    f'observed {self.window.backward_count}.')
             now = self._gradients()
             for identity, kind in now.items():
                 previous = self.after_backward.get(identity)

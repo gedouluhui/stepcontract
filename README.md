@@ -1,6 +1,10 @@
 # StepContract
 
 [![CI](https://github.com/gedouluhui/stepcontract/actions/workflows/ci.yml/badge.svg)](https://github.com/gedouluhui/stepcontract/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/gedouluhui/stepcontract?label=release&sort=semver)](https://github.com/gedouluhui/stepcontract/releases)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/gedouluhui/stepcontract/blob/main/pyproject.toml)
+[![License](https://img.shields.io/github/license/gedouluhui/stepcontract)](LICENSE)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gedouluhui/stepcontract/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gedouluhui/stepcontract)
 
 **A parameter can have a gradient and still never reach your optimizer. Make the training intent explicit.**
 

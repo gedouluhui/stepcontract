@@ -8,3 +8,9 @@ artifacts/
 .env
 .coverage
 docs/superpowers/
+
+# Local verification virtualenvs
+.venv*/
+
+# Internal planning notes
+.superpowers/

@@ -2,19 +2,20 @@
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path, PurePosixPath
+
 try:
     import tomllib
 except ImportError:
     import tomli as tomllib
-from urllib.parse import unquote, urlsplit
 import zipfile
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
@@ -53,7 +54,7 @@ def check_sdist(path, version):
         require(not any(part in {'.venv', 'build', 'dist', '__pycache__', '.superpowers'}
                         for name in names for part in PurePosixPath(name).parts),
                 'private or generated path in sdist')
-        files = dict(zip(names, members))
+        files = dict(zip(names, members, strict=False))
         require(REQUIRED <= files.keys(), 'sdist missing: ' + ', '.join(sorted(REQUIRED - files.keys())))
         for name, member in files.items():
             if not name.endswith('.md'):

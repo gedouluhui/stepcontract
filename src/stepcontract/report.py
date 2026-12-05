@@ -1,10 +1,10 @@
 """Local-only, escaped event and ownership evidence."""
-from html import escape
 import json
 import os
-from pathlib import Path
 import shutil
 import tempfile
+from html import escape
+from pathlib import Path
 
 
 def _discard(path):
@@ -15,8 +15,8 @@ def _discard(path):
 
 
 def _stage_report(path, content):
-    fd, temporary = tempfile.mkstemp(prefix='.stepcontract-', dir=path.parent)
-    temporary = Path(temporary)
+    fd, temporary_name = tempfile.mkstemp(prefix='.stepcontract-', dir=path.parent)
+    temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
             stream.write(content)
@@ -43,9 +43,9 @@ def _backup_file(path):
 
 
 def _restore_report(path, backup):
-    fd, temporary = tempfile.mkstemp(prefix='.stepcontract-rollback-', dir=path.parent)
+    fd, temporary_name = tempfile.mkstemp(prefix='.stepcontract-rollback-', dir=path.parent)
     os.close(fd)
-    temporary = Path(temporary)
+    temporary = Path(temporary_name)
     try:
         shutil.copy2(backup, temporary)
         os.replace(temporary, path)
@@ -122,7 +122,8 @@ def write_reports(report, json_path=None, html_path=None):
 
 
 def to_html(report):
-    e = lambda x: escape(str(x), quote=True)
+    def e(x):
+        return escape(str(x), quote=True)
     events = ''.join('<li><span>' + e(item['index']) + '</span><strong>' + e(item['kind']) + '</strong></li>' for item in report['events'])
     rows = ''.join('<tr><td><code>' + e(', '.join(p['names'])) + '</code></td><td>' + e(p['optimizer_memberships']) +
                    '</td><td>' + e(p['gradient']) + '</td><td>' + e(p['changed_last_step']) + '</td></tr>' for p in report['parameters'])

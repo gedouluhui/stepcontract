@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import torch
+
 from stepcontract import StepContract, UnsupportedOperation
 
 
