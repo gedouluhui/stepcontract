@@ -1,6 +1,7 @@
 """Explicit, opt-in operation wrappers; no global hooks or hidden training."""
-from contextlib import contextmanager
 import copy
+from contextlib import contextmanager
+
 import torch
 
 from .contract import UnsupportedOperation, Window, positive_int
@@ -44,7 +45,7 @@ class StepContract:
         self._origin = 'outside_event'
 
     def _ownership(self):
-        counts = {}
+        counts: dict[int, int] = {}
         for group in self.optimizer.param_groups:
             for parameter in group['params']:
                 counts[id(parameter)] = counts.get(id(parameter), 0) + 1
@@ -137,7 +138,10 @@ class StepContract:
     def _execute(self, operation):
         if self.unsupported:
             raise UnsupportedOperation('operation refused outside supported observation scope')
-        event = self.events[self._current_event]
+        current = self._current_event
+        if current is None:
+            raise UnsupportedOperation('operation recorded outside any event scope')
+        event = self.events[current]
         event['operation_started'] = True
         result = operation()
         event['operation_returned'] = True
@@ -168,11 +172,22 @@ class StepContract:
             self.window.backward()
             self.after_backward = self._gradients()
 
+    def run_step(self, loss, zero_grad=True):
+        """Run one explicit backward/step pair, optionally clearing gradients first."""
+        if type(zero_grad) is not bool:
+            raise ValueError('zero_grad must be boolean')
+        if zero_grad:
+            self.zero_grad()
+        self.backward(loss)
+        return self.step()
+
     def step(self):
         with self._operation('step', backward_count=self.window.backward_count):
             if self.window.backward_count != self.window.accumulation_steps:
-                self._finding('accumulation_count', '', 'Expected %d backward calls, observed %d.' %
-                              (self.window.accumulation_steps, self.window.backward_count))
+                self._finding(
+                    'accumulation_count', '',
+                    f'Expected {self.window.accumulation_steps} backward calls, '
+                    f'observed {self.window.backward_count}.')
             now = self._gradients()
             for identity, kind in now.items():
                 previous = self.after_backward.get(identity)
@@ -207,7 +222,7 @@ class StepContract:
                            'optimizer_memberships': ownership.get(identity, 0),
                            'gradient': gradients[identity], 'changed_last_step': self.changed.get(identity)}
                           for identity, r in self.unique.items()]
-            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.1.2', 'status': status,
+            return copy.deepcopy({'schema_version': 1, 'tool': 'stepcontract', 'version': '0.2.0', 'status': status,
                                   'intent': {'required_parameters': self.required, 'accumulation_steps': self.window.accumulation_steps},
                                   'events': self.events, 'parameters': parameters, 'findings': self.findings,
                                   'summary': {'completed_steps': self.window.steps, 'unique_parameters': len(self.unique),

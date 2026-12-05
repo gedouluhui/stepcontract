@@ -1,5 +1,6 @@
 """CPU-only metadata and bounded exact snapshots, never exported arrays."""
 import torch
+
 from .contract import UnsupportedOperation
 
 

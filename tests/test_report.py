@@ -1,11 +1,10 @@
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import stepcontract.report as report_module
-
 
 NEW_REPORT = {
     'status': 'PASS',
@@ -99,12 +98,12 @@ class ReportPublicationTests(unittest.TestCase):
                 real_mkstemp = report_module.tempfile.mkstemp
                 attempts = 0
 
-                def fail_second_stage(*args, **kwargs):
+                def fail_second_stage(*args, _real=real_mkstemp, **kwargs):
                     nonlocal attempts
                     attempts += 1
                     if attempts == 2:
                         raise OSError('injected second staging failure')
-                    return real_mkstemp(*args, **kwargs)
+                    return _real(*args, **kwargs)
 
                 with mock.patch.object(report_module.tempfile, 'mkstemp', side_effect=fail_second_stage):
                     with self.assertRaisesRegex(OSError, 'injected second staging failure'):

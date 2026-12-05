@@ -11,12 +11,14 @@ Contributions of focused fixes, reproducible counterexamples, and documentation 
 
 ## Development setup
 
-Supported version: **0.1.2**. Install and run the primary test command:
+Supported version: **0.2.0**. Install and run the primary test command:
 
 ```sh
-python -m pip install .
-python -m unittest discover -s tests -v
+python -m pip install ".[test]"
+python -m pytest -q
 python scripts/check_docs.py
+python examples/freezing.py
+python examples/accumulation.py
 ```
 
 The install and test commands above are the documented source-checkout workflow. If an optional integration dependency is unavailable, report the exact skip or failure instead of treating it as a pass.

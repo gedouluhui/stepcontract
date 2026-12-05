@@ -2,19 +2,20 @@
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path, PurePosixPath
+
 try:
     import tomllib
 except ImportError:
     import tomli as tomllib
-from urllib.parse import unquote, urlsplit
 import zipfile
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
@@ -22,7 +23,8 @@ REQUIRED = {
     'SECURITY.md', 'CODE_OF_CONDUCT.md', 'docs/IMPLEMENTATION.md',
     'docs/verification.json', 'scripts/check_docs.py', 'scripts/check_distribution.py',
     'tests/test_audit.py', 'tests/test_cli.py', 'tests/test_event_evidence.py',
-    'tests/test_distribution.py',
+    'tests/test_run_step.py', 'tests/test_examples.py', 'tests/test_distribution.py',
+    'examples/freezing.py', 'examples/accumulation.py',
 }
 
 
@@ -52,7 +54,7 @@ def check_sdist(path, version):
         require(not any(part in {'.venv', 'build', 'dist', '__pycache__', '.superpowers'}
                         for name in names for part in PurePosixPath(name).parts),
                 'private or generated path in sdist')
-        files = dict(zip(names, members))
+        files = dict(zip(names, members, strict=False))
         require(REQUIRED <= files.keys(), 'sdist missing: ' + ', '.join(sorted(REQUIRED - files.keys())))
         for name, member in files.items():
             if not name.endswith('.md'):
@@ -72,7 +74,10 @@ def check_wheel(path):
     with zipfile.ZipFile(path) as archive:
         members = archive.namelist()
         require(len(members) == len(set(members)), 'duplicate wheel members')
-        require(all((name.startswith('stepcontract/') and name.endswith('.py')) or
+        require('stepcontract/py.typed' in members, 'wheel is missing py.typed')
+        allowlist = {'stepcontract/py.typed'}
+        require(all(name in allowlist or
+                    (name.startswith('stepcontract/') and name.endswith('.py')) or
                     (name.startswith('stepcontract-') and '.dist-info/' in name)
                     for name in members), 'non-allowlisted wheel payload')
         require(not any('..' in name.split('/') or '__pycache__' in name or
