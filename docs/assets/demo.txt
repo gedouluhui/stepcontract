@@ -1,0 +1,24 @@
+$ python -m stepcontract demo --case healthy
+{
+  "schema_version": 1,
+  "tool": "stepcontract",
+  "version": "0.2.0",
+  "status": "PASS",
+  "intent": {
+    "required_parameters": [
+      "weight"
+  [truncated; the exit code is the verdict]
+# exit 0: one optimiser step, snapshot matches the declared intent
+
+$ python -m stepcontract demo --case nonfinite
+{
+  "schema_version": 1,
+  "tool": "stepcontract",
+  "version": "0.2.0",
+  "status": "FAIL",
+  "intent": {
+    "required_parameters": [
+      "weight"
+  [truncated; the exit code is the verdict]
+# exit 1: a non-finite gradient never reached the optimiser
+
