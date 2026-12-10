@@ -6,6 +6,12 @@
 [![License](https://img.shields.io/github/license/gedouluhui/stepcontract)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gedouluhui/stepcontract/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gedouluhui/stepcontract)
 
+
+
+![Recorded terminal session](docs/assets/demo.svg)
+
+*Four synthetic cases cover the ways a training step can lie about itself. A healthy step passes; a non-finite gradient fails, and the report says which check caught it. Paths shortened; every other character is the recorded output. Raw transcript: [docs/assets/demo.txt](docs/assets/demo.txt).*
+
 **A parameter can have a gradient and still never reach your optimizer. Make the training intent explicit.**
 
 StepContract checks a small, visible PyTorch training window: parameter ownership, declared freezing/accumulation intent, and the sequence of `zero_grad`, `backward` and `step`. It is a contract checker, not another training dashboard.
