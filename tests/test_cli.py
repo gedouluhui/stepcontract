@@ -27,6 +27,22 @@ class CLITests(unittest.TestCase):
                     if status == 'FAIL':
                         self.assertTrue(r['findings'])
 
+    def test_help_names_the_tool_and_shows_a_runnable_example(self):
+        p = subprocess.run([sys.executable, '-m', 'stepcontract', '--help'],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        # argparse would otherwise print the module path when run with -m.
+        self.assertIn('usage: stepcontract', p.stdout)
+        self.assertNotIn('__main__.py', p.stdout)
+        self.assertIn('examples:', p.stdout)
+        example = next(line.strip() for line in p.stdout.splitlines()
+                       if line.strip().startswith('stepcontract demo'))
+        with tempfile.TemporaryDirectory() as tmp:
+            ran = subprocess.run([sys.executable, '-m', 'stepcontract', *example.split()[1:]],
+                                 capture_output=True, text=True, cwd=tmp)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            self.assertTrue(Path(tmp, 'healthy.html').is_file())
+
     def test_safe_html(self):
         self.assertIsNotNone(importlib.util.find_spec('stepcontract.report'), 'HTML renderer must exist')
         from stepcontract.report import to_html

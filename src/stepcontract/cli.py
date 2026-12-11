@@ -30,7 +30,13 @@ def demo(case):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Check explicit PyTorch training intent against visible step events.')
+    p = argparse.ArgumentParser(
+        prog='stepcontract',
+        description='Check explicit PyTorch training intent against visible step events.',
+        epilog=('examples:\n'
+                '  stepcontract demo --case healthy --html healthy.html\n'
+                '  stepcontract demo --case nonfinite --json nonfinite.json\n'),
+        formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='command', required=True)
     d = sub.add_parser('demo', help='run a tiny real CPU training scenario')
     d.add_argument('--case', choices=['healthy', 'missing-optimizer', 'early-zero', 'nonfinite', 'accumulation'], default='healthy')
